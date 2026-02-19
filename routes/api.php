@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\API\LoginController;
 use Illuminate\Http\Request;
+use App\Http\Controllers\API\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/login',    [AuthController::class, 'login']);
 
 Route::get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum');
+})->middleware('auth:api');

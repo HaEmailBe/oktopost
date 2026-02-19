@@ -8,19 +8,25 @@
 - git commit -m "Initial commit" .
 - git push -uf origin main
 - composer install
+- composer require laravel/passport
+- php artisan install:api --passport
+- php artisan passport:client --personal [client name: oktopost]
 - php artisan key:generate
-- php artisan install:api
 - php artisan config:publish cors
 - chown -R www-data:www-data ./oktopost/
 - php artisan storage:link
 - composer dump-autoload
 - php artisan optimize:clear
 
-[Step 2] - migration and seeders
+[Step 2] - Git
+
+- git tag -a v1.0.0 -m "Release version 1.0.0"
+
+[Step 3] - migration and seeders
 
 - php artisan migrate:fresh --step --seed
 
-[Step 3] - Install React
+[Step 4] - Install React
 
 - npm create vite@latest react
 - npm install antd @ant-design/icons
