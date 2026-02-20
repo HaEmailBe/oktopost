@@ -17,6 +17,7 @@
 - php artisan storage:link
 - composer dump-autoload
 - php artisan optimize:clear
+- php artisan install:broadcasting --reverb
 
 [Step 2] - Git
 
