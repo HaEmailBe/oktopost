@@ -9,8 +9,8 @@ use App\Http\Requests\UpdateReservationRequest;
 use App\Http\Resources\ReservationResource;
 use App\Models\ParkingSpot;
 use App\Models\Reservation;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
@@ -89,12 +89,20 @@ class ReservationController extends Controller
      */
     public function complete($id)
     {
+        $now = now()->toDateTimeString();
+
         $reservation = Reservation::where('id', $id)
             ->where('user_id', auth()->id())
-            ->where('status', 'booked')
-            ->firstOrFail();
+            ->where('status', ReservationStatus::Booked)
+            ->first();
 
-        $reservation->update(['status' => ReservationStatus::Completed->value]);
+        if (!$reservation) {
+            return response()->json([
+                'message' => "[{$now}] Reservation not found or already completed."
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        $reservation->update(['status' => ReservationStatus::Completed]);
 
         return response()->json(['message' => 'Reservation marked as complete.']);
     }
