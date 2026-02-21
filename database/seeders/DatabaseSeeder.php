@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PassportClientsSeeder::class,
             ParkingSpotSeeder::class,
+            ParkingStatusSeeder::class,
         ]);
     }
 }

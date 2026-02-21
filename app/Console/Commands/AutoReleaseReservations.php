@@ -29,8 +29,8 @@ class AutoReleaseReservations extends Command
     {
         $now = now()->toDateTimeString();
 
-        $reservations = Reservation::where('status', ReservationStatus::Booked->value)
-            ->where('end_time', '<=', now()->format('H:i'))
+        $reservations = Reservation::where('status', ReservationStatus::Booked)
+            ->where('end_time', '<=', now())
             ->get();
 
         if ($reservations->isEmpty()) {
@@ -38,8 +38,9 @@ class AutoReleaseReservations extends Command
             return;
         }
 
-        Reservation::whereIn('id', $reservations->pluck('id'))
-            ->update(['status' => ReservationStatus::Completed->value]);
+        $reservations->each(function (Reservation $reservation) {
+            $reservation->update(['status' => ReservationStatus::Completed]);
+        });
 
         $count = $reservations->count();
         $details = $reservations->map(fn($reservation) => "Auto-released Spot #{$reservation->spot->spot_number} (Reservation ID {$reservation->id})")->join(', ');

@@ -15,8 +15,8 @@ class ParkingSpotSeeder extends Seeder
      */
     public function run(): void
     {
-        $bottomFloor = env('BOTTOM_FLOOR', 0);
-        $topFloor = env('TOP_FLOOR', 0);
+        $bottomFloor = (int) env('BOTTOM_FLOOR', 0);
+        $topFloor = (int) env('TOP_FLOOR', 0);
         $spots = (int) env('SPOTS_PER_FLOOR', 5);
 
         for ($floor = $bottomFloor; $floor <= $topFloor; $floor++) {
