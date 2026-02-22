@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\ReservationStatus;
+use App\Events\ReservationUpdated;
 use App\Models\Reservation;
 use Illuminate\Console\Command;
 
@@ -44,6 +45,11 @@ class AutoReleaseReservations extends Command
 
         $count = $reservations->count();
         $details = $reservations->map(fn($reservation) => "Auto-released Spot #{$reservation->spot->spot_number} (Reservation ID {$reservation->id})")->join(', ');
+
+        foreach ($reservations as $reservation) {
+            broadcast(new ReservationUpdated($reservation))->toOthers();
+        }
+
 
         $this->info("[$now] $count reservations marked as completed: $details");
     }
