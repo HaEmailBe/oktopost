@@ -22,10 +22,10 @@ class ParkingStatusSeeder extends Seeder
         $today = Carbon::today();
 
         $dates = [
-            $today->copy(),                    // today
-            $today->copy()->addDay(1),         // tomorrow
-            $today->copy()->addDay(2),         // day after tomorrow
-            $today->copy()->addDay(3),         // last day - is_active false
+            $today->copy(), // today
+            $today->copy()->addDay(), // tomorrow
+            $today->copy()->addDays(2), // day after tomorrow
+            $today->copy()->addDays(3), // last day - is_active false
         ];
 
         foreach ($spots as $spot) {

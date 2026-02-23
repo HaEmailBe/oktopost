@@ -31,6 +31,7 @@ class RotateParkingStatuses extends Command
     {
         $today    = Carbon::today();
         $tomorrow = $today->copy()->addDay();
+        $dayAfterTomorrow = $today->copy()->addDays(2);
 
         $deleted = ParkingStatus::where('date', '<', $today)->delete();
         $this->info("Deleted {$deleted} past parking statuses.");
@@ -38,6 +39,7 @@ class RotateParkingStatuses extends Command
         $activated = ParkingStatus::whereIn('date', [
             $today->toDateString(),
             $tomorrow->toDateString(),
+            $dayAfterTomorrow->toDateString(),
         ])->update(['is_active' => true]);
         $this->info("Activated {$activated} parking statuses.");
 
