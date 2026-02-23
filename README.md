@@ -18,7 +18,7 @@
 - composer dump-autoload
 - php artisan optimize:clear
 - php artisan install:broadcasting --reverb
-- php artisan reverb:start
+- php artisan reverb:start --debug
 
 [Step 2] - Git
 

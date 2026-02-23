@@ -1,0 +1,382 @@
+/* ── Animation ───────────────────────────────────────────────────────────────── */
+@keyframes parkFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes parkSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Root wrapper ────────────────────────────────────────────────────────────── */
+.park-ui {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+/* ── Legend ──────────────────────────────────────────────────────────────────── */
+.park-legend {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+}
+
+.park-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.park-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.park-legend-dot.regular {
+    background: var(--primary-color);
+}
+
+.park-legend-dot.handicap {
+    background: #6366f1;
+    border: 1px solid #4f46e5;
+}
+
+/* ── Floor navigator ─────────────────────────────────────────────────────────── */
+.park-floor-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 14px 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.park-floor-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: #f9fafb;
+    color: var(--text-main);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.park-floor-btn:hover:not(:disabled) {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(79, 70, 229, 0.25);
+}
+
+.park-floor-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.park-floor-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.park-floor-info {
+    flex: 1;
+}
+
+.park-floor-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.park-floor-sub {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+}
+
+.park-floor-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.park-floor-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-color);
+    transition:
+        background var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.park-floor-dot.active {
+    background: var(--primary-color);
+    transform: scale(1.3);
+}
+
+/* ── Spots grid ──────────────────────────────────────────────────────────────── */
+.park-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+}
+
+.park-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ── Spot card ───────────────────────────────────────────────────────────────── */
+.park-spot-card {
+    background: var(--surface-color);
+    border-radius: var(--radius-md);
+    padding: 14px 12px;
+    border: 1px solid var(--border-color);
+    position: relative;
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+    animation: parkFadeIn 0.3s ease both;
+    box-shadow: var(--shadow-sm);
+}
+
+.park-spot-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.park-spot-card.regular {
+    border-top: 3px solid var(--primary-color);
+}
+
+.park-spot-card.handicap {
+    border-top: 3px solid #6366f1;
+}
+
+.park-handicap-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.9rem;
+    opacity: 0.5;
+}
+
+.park-spot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.park-spot-number {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1;
+}
+
+.park-spot-number-sub {
+    font-size: 0.6rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.park-spot-badge {
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.park-spot-card.regular .park-spot-badge {
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--primary-color);
+    border: 1px solid rgba(79, 70, 229, 0.2);
+}
+
+.park-spot-card.handicap .park-spot-badge {
+    background: rgba(99, 102, 241, 0.1);
+    color: #6366f1;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.park-divider {
+    height: 1px;
+    background: var(--border-color);
+    margin-bottom: 11px;
+}
+
+/* ── Time slots ──────────────────────────────────────────────────────────────── */
+.park-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.park-slot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.park-slot-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-secondary);
+    font-weight: 600;
+    width: 60px;
+}
+
+.park-slot-bulbs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* ── Bulbs ───────────────────────────────────────────────────────────────────── */
+.park-bulb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+}
+
+.park-bulb:hover {
+    transform: scale(1.2);
+}
+
+.park-bulb:active {
+    transform: scale(0.9);
+}
+
+.park-bulb.green {
+    background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a);
+    box-shadow:
+        0 0 8px rgba(34, 197, 94, 0.5),
+        0 0 3px rgba(34, 197, 94, 0.8);
+}
+
+.park-bulb.red {
+    background: radial-gradient(circle at 35% 35%, #f87171, #dc2626);
+    box-shadow:
+        0 0 8px rgba(239, 68, 68, 0.5),
+        0 0 3px rgba(239, 68, 68, 0.8);
+}
+
+.park-bulb.off {
+    background: #e5e7eb;
+    box-shadow: none;
+    opacity: 0.6;
+}
+
+.park-bulb-tooltip {
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-main);
+    color: #fff;
+    font-size: 0.55rem;
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-fast);
+    z-index: 10;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.park-bulb:hover .park-bulb-tooltip {
+    opacity: 1;
+}
+
+/* ── Loading & Error states ──────────────────────────────────────────────────── */
+.park-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    background: var(--surface-color);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.park-state--error {
+    color: var(--danger-color);
+    border-color: #fca5a5;
+    background: #fef2f2;
+}
+
+.park-state--error small {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+.park-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: parkSpin 0.7s linear infinite;
+}
+
+/* ── Reverb message banner ───────────────────────────────────────────────────── */
+.park-message {
+    padding: 12px 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--primary-color);
+    border-radius: var(--radius-md);
+    color: var(--primary-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+    animation: parkFadeIn 0.3s ease both;
+}

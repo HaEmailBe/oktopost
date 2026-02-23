@@ -10,6 +10,9 @@ const TOKEN_KEY = "auth_token";
 export default {
     login(username, password) {
         return new Promise((resolve, reject) => {
+            const BASE_URL =
+                import.meta.env.VITE_API_BASE_URL || "http://localhost:80";
+
             setTimeout(() => {
                 if (
                     CREDENTIALS[username] &&
@@ -18,7 +21,7 @@ export default {
                     sessionStorage.setItem(STORAGE_KEY, username);
                     resolve({ success: true, username });
                 } else {
-                    fetch("http://localhost/api/login", {
+                    fetch(`${BASE_URL}/api/login`, {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",
@@ -72,5 +75,9 @@ export default {
 
     getCurrentUser() {
         return sessionStorage.getItem(STORAGE_KEY);
+    },
+
+    getAuthToken() {
+        return sessionStorage.getItem(TOKEN_KEY);
     },
 };

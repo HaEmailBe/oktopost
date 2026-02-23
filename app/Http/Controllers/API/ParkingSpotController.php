@@ -15,7 +15,7 @@ class ParkingSpotController extends Controller
      */
     public function index()
     {
-        $spots = ParkingSpot::orderBy('spot_number', 'DESC')->get();
+        $spots = ParkingSpot::orderBy('spot_number')->get();
 
         return ParkingSpotResource::collection($spots);
     }
