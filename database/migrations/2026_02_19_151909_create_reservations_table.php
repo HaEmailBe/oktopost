@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
-            $table->timestamp('start_time');
-            $table->timestamp('end_time');
+            $table->date('date');
+            $table->time('start_time');
+            $table->time('end_time');
             $table->enum('status', ['booked', 'completed']);
             $table->foreignId('user_id')->constrained('users')->onUpdate('cascade')->onDelete('cascade');
             $table->foreignId('spot_id')->constrained('parking_spots')->onUpdate('cascade')->onDelete('cascade');

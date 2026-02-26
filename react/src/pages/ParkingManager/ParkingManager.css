@@ -199,6 +199,16 @@
     margin-bottom: 12px;
 }
 
+.park-spot-header.regular {
+    background-color: #e8f5e9;
+    color: #1565c0;
+}
+
+.park-spot-header.handicap {
+    background-color: #e3f2fd;
+    color: #2e7d32;
+}
+
 .park-spot-number {
     font-size: 1.4rem;
     font-weight: 800;
@@ -230,7 +240,7 @@
 
 .park-spot-card.handicap .park-spot-badge {
     background: rgba(99, 102, 241, 0.1);
-    color: #6366f1;
+    color: #ef4444;
     border: 1px solid rgba(99, 102, 241, 0.2);
 }
 

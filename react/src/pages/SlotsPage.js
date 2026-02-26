@@ -1,9 +1,13 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
 import Component from "../core/Component";
 import AuthService from "../services/AuthService";
 import { getNextDays } from "../services/DateHelper";
 import ParkingManager from "./ParkingManager/ParkingManager";
+import { store } from "../store/store";
+import { loadSpots } from "../store/slices/spotSlice";
+import { clearSpots } from "../store/slices/spotSlice";
 
 export default class SlotsPage extends Component {
     constructor(element, router) {
@@ -62,7 +66,9 @@ export default class SlotsPage extends Component {
         this.element
             .querySelector("#logout-btn")
             .addEventListener("click", () => {
+                window.Echo.disconnect();
                 AuthService.logout();
+                store.dispatch(clearSpots());
                 this.router.navigate("/login");
             });
 
@@ -88,9 +94,16 @@ export default class SlotsPage extends Component {
 
         if (!this._reactRoot) {
             this._reactRoot = createRoot(container);
+            store.dispatch(loadSpots());
         }
 
-        this._reactRoot.render(React.createElement(ParkingManager, { date }));
+        this._reactRoot.render(
+            React.createElement(
+                Provider,
+                { store },
+                React.createElement(ParkingManager, { date }),
+            ),
+        );
     }
 
     destroy() {

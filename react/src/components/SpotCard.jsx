@@ -1,10 +1,62 @@
 import React from "react";
 import Bulb from "./Bulb";
+import AuthService from "../services/AuthService";
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:80";
 
 const SLOTS = ["Morning", "Afternoon", "Evening"];
 
-export default function SpotCard({ spot, bookings, onToggle, animDelay }) {
+const SLOT_TIMES = {
+    Morning: { start: "08:00:00", end: "11:59:00" },
+    Afternoon: { start: "12:00:00", end: "15:59:00" },
+    Evening: { start: "16:00:00", end: "20:00:00" },
+};
+
+export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
     const isHandicap = spot.type === "handicap";
+
+    const handleBook = (slot) => {
+        const token = AuthService.getAuthToken();
+        const times = SLOT_TIMES[slot];
+
+        fetch(`${BASE_URL}/api/reservations`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+                Accept: "application/json",
+            },
+            body: JSON.stringify({
+                date,
+                spot_id: spot.id,
+                start_time: `${times.start}`,
+                end_time: `${times.end}`,
+            }),
+        })
+            .then((res) => {
+                if (!res.ok) throw new Error(`Server error: ${res.status}`);
+                return res.json();
+            })
+            .catch((err) => console.error("Reservation failed:", err));
+    };
+
+    const handleComplete = (id) => {
+        const token = AuthService.getAuthToken();
+
+        fetch(`${BASE_URL}/api/reservations/${id}/complete`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+                Accept: "application/json",
+            },
+        })
+            .then((res) => {
+                if (!res.ok) throw new Error(`Server error: ${res.status}`);
+                return res.json();
+            })
+            .catch((err) => console.error("Reservation failed:", err));
+    };
 
     return (
         <div
@@ -13,7 +65,7 @@ export default function SpotCard({ spot, bookings, onToggle, animDelay }) {
         >
             {isHandicap && <div className="park-handicap-icon">♿</div>}
 
-            <div className="park-spot-header">
+            <div className={`park-spot-header ${spot.type}`}>
                 <div>
                     <div className="park-spot-number">
                         {String(spot.spot_number).padStart(2, "0")}
@@ -27,22 +79,31 @@ export default function SpotCard({ spot, bookings, onToggle, animDelay }) {
 
             <div className="park-slots">
                 {SLOTS.map((slot) => {
-                    const booked = bookings[`${spot.id}_${slot}`] === "booked";
+                    console.log(typeof bookedSpot);
+                    const isBooked = Object.values(bookedSpot || {}).some(
+                        (b) => b.timeSlot.toLowerCase() === slot.toLowerCase(),
+                    );
                     return (
                         <div key={slot} className="park-slot-row">
                             <div className="park-slot-label">{slot}</div>
                             <div className="park-slot-bulbs">
                                 <Bulb
-                                    lit={!booked}
+                                    lit={!isBooked}
                                     color="green"
-                                    tooltip="Available"
-                                    onClick={() => onToggle(spot.id, slot)}
+                                    tooltip={
+                                        isBooked ? "Not Available" : "Book"
+                                    }
+                                    onClick={() =>
+                                        !isBooked && handleBook(slot)
+                                    }
                                 />
                                 <Bulb
-                                    lit={booked}
+                                    lit={isBooked}
                                     color="red"
                                     tooltip="Booked"
-                                    onClick={() => onToggle(spot.id, slot)}
+                                    onClick={() => {
+                                        isBooked && handleComplete;
+                                    }}
                                 />
                             </div>
                         </div>

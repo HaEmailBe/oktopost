@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import FloorBtn from "../../components/FloorBtn";
 import SpotCard from "../../components/SpotCard";
-import ParkingMessage from "../../components/ParkingMessage";
 import "./ParkingManager.css";
 import AuthService from "../../services/AuthService";
 import "../../components/echo";
+import { loadSpots } from "../../store/slices/spotSlice";
+import useBookedSpots from "../../hooks/useBookedSpots";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:80";
 
@@ -18,103 +20,25 @@ function floorName(n) {
 }
 
 export default function ParkingManager({ date }) {
-    const [spots, setSpots] = useState([]);
+    const dispatch = useDispatch();
+    const spots = useSelector((state) => state.spots.spots);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [message, setMessage] = useState(null);
     const [floorIdx, setFloorIdx] = useState(0);
-    const [bookings, setBookings] = useState({});
 
-    useEffect(() => {
-        const channel = window.Echo.channel("parking").listen(
-            "ParkingMessage",
-            (e) => {
-                console.log(e);
-                setMessage(e.message);
-                setTimeout(() => setMessage(null), 4000);
-            },
-        );
-
-        return () => {
-            channel.stopListening("ParkingMessage");
-            echo.leaveChannel("parking");
-        };
-    }, []);
+    const { bookedSpots, getBookingsForSpot } = useBookedSpots({
+        onLoadingChange: setLoading,
+        onErrorChange: setError,
+    });
 
     // ── Fetch spots once
     useEffect(() => {
-        const token = AuthService.getAuthToken();
-
-        if (!token) {
-            setError("User not authenticated");
-            setLoading(false);
-            return;
+        if (!spots || spots.length === 0) {
+            dispatch(loadSpots());
         }
-
-        setLoading(true);
-        setError(null);
-        setFloorIdx(0);
-
-        fetch(`${BASE_URL}/api/spots`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        })
-            .then((res) => {
-                if (!res.ok) throw new Error(`Server error: ${res.status}`);
-                return res.json();
-            })
-            .then((data) => {
-                setSpots(data.data);
-                setLoading(false);
-            })
-            .catch((err) => {
-                setError(err.message);
-                setLoading(false);
-            });
     }, []);
 
-    useEffect(() => {
-        if (!spots.length) return; // wait for parking structure first
-        const token = AuthService.getAuthToken();
-
-        if (!token) {
-            setError("User not authenticated");
-            setLoading(false);
-            return;
-        }
-
-        setLoading(true);
-
-        fetch(`${BASE_URL}/api/parking-status?date=${date}`, {
-            headers: { Authorization: `Bearer ${token}` },
-        })
-            .then((res) => res.json())
-            .then((data) => {
-                const map = {};
-                data.data.forEach((s) => {
-                    map[s.spot_id] = {
-                        morning: s.slot_morning,
-                        afternoon: s.slot_afternoon,
-                        evening: s.slot_evening,
-                    };
-                });
-                setSpotStatuses(map);
-                setLoading(false);
-            })
-            .catch((err) => {
-                setError(err.message);
-                setLoading(false);
-            });
-    }, [date, spots.length]);
-
-    const handleToggle = useCallback((spotId, slot) => {
-        const key = `${spotId}_${slot}`;
-        setBookings((prev) => ({
-            ...prev,
-            [key]: prev[key] === "booked" ? "available" : "booked",
-        }));
-    }, []);
+    // ── WebSocket — request statuses + listen for response + updates ──────────────
 
     // ── Loading state ─────────────────────────────────────────────────────────
     if (loading) {
@@ -142,7 +66,6 @@ export default function ParkingManager({ date }) {
 
     return (
         <div className="park-ui">
-            {message && <ParkingMessage message={message} />}
             {/* Legend */}
             <div className="park-legend">
                 <div className="park-legend-item">
@@ -197,8 +120,8 @@ export default function ParkingManager({ date }) {
                         <SpotCard
                             key={spot.id}
                             spot={spot}
-                            bookings={bookings}
-                            onToggle={handleToggle}
+                            bookedSpot={getBookingsForSpot(spot.id, date)}
+                            date={date}
                             animDelay={i * 0.05}
                         />
                     ))

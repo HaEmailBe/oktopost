@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\API\AuthController;
+use App\Http\Controllers\API\BookedSpotController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\ParkingSpotController;
 use App\Http\Controllers\API\ReservationController;
@@ -14,6 +15,8 @@ Route::get('/user', function (Request $request) {
 
 Route::middleware('auth:api')->group(function () {
     Route::get('spots', [ParkingSpotController::class, 'index']);
-    Route::post('reservations', [ReservationController::class, 'store']);
     Route::put('reservations/{id}/complete', [ReservationController::class, 'complete']);
+    Route::post('reservations', [ReservationController::class, 'store']);
+
+    Route::get('booked-spots/load', [BookedSpotController::class, 'load']);
 });

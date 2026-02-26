@@ -35,27 +35,22 @@ class ReservationController extends Controller
                 // Lock the spot row until transaction is complete
                 $spot = ParkingSpot::lockForUpdate()->findOrFail($request->spot_id);
 
-                // Check if spot is already reserved in the requested time range
                 $conflict = Reservation::where('spot_id', $request->spot_id)
                     ->where('status', ReservationStatus::Booked->value)
-                    ->where(function ($query) use ($request) {
-                        $query->whereBetween('start_time', [$request->start_time, $request->end_time])
-                            ->orWhereBetween('end_time', [$request->start_time, $request->end_time])
-                            ->orWhere(function ($query) use ($request) {
-                                $query->where('start_time', '<=', $request->start_time)
-                                    ->where('end_time', '>=', $request->end_time);
-                            });
-                    })
+                    ->where('date', $request->date)
+                    ->where('start_time', $request->start_time)
+                    ->where('end_time', $request->end_time)
                     ->lockForUpdate()
                     ->exists();
 
                 if ($conflict) {
                     throw new \Exception(
-                        "Parking spot #{$spot->spot_number} is already reserved from {$request->start_time} to {$request->end_time}."
+                        "Parking spot #{$spot->spot_number} is already reserved on {$request->date} from {$request->start_time} to {$request->end_time}."
                     );
                 }
 
                 return Reservation::create([
+                    'date' => $request->date,
                     'start_time' => $request->start_time,
                     'end_time'   => $request->end_time,
                     'status'   => ReservationStatus::Booked->value,

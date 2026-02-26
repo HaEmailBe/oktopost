@@ -12,7 +12,7 @@ class Reservation extends Model
     /** @use HasFactory<\Database\Factories\ReservationFactory> */
     use HasFactory;
 
-    protected $fillable = ['user_id', 'spot_id', 'start_time', 'end_time', 'status'];
+    protected $fillable = ['date', 'start_time', 'end_time', 'status', 'user_id', 'spot_id'];
 
     protected function casts(): array
     {

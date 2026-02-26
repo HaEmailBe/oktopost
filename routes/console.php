@@ -9,10 +9,10 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('parking:rotate-parking-statuses')->dailyAt('00:00')
+Schedule::command('parking:booked-spot-soft-delete')->dailyAt('00:00')
     ->before(function () {
-        Log::channel('daily')->info('parking:rotate-parking-statuses started at ' . now());
+        Log::channel('daily')->info('parking:booked-spot-soft-delete started at ' . now());
     })
     ->after(function () {
-        Log::channel('daily')->info('parking:rotate-parking-statuses finished at ' . now());
+        Log::channel('daily')->info('parking:booked-spot-soft-delete finished at ' . now());
     });

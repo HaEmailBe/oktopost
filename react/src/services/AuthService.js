@@ -1,3 +1,5 @@
+import { connectEcho } from "../components/echo";
+
 const CREDENTIALS = {
     test: "test",
     test1: "test1",
@@ -19,6 +21,7 @@ export default {
                     CREDENTIALS[username] === password
                 ) {
                     sessionStorage.setItem(STORAGE_KEY, username);
+                    connectEcho();
                     resolve({ success: true, username });
                 } else {
                     fetch(`${BASE_URL}/api/login`, {
@@ -46,6 +49,7 @@ export default {
                                 data?.access_token,
                             );
 
+                            connectEcho();
                             resolve({
                                 success: true,
                                 username:
