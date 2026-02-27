@@ -26,7 +26,9 @@ class ReservationObserver
         $time_slot = $this->getAffectedSlots($reservation->start_time, $reservation->end_time);
 
         if ($reservation->status->value == ReservationStatus::Completed->value) {
-            BookedSpot::where('reservation_id', $reservation->id)->delete();
+            BookedSpot::where('reservation_id', $reservation->id)
+                ->get()
+                ->each(fn($spot) => $spot->delete());
         } elseif ($reservation->status->value == ReservationStatus::Booked->value) {
             BookedSpot::create(
                 [

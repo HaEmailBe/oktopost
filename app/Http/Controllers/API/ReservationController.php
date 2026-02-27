@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\API;
 
 use App\Enums\ReservationStatus;
-use App\Events\ReservationCreated;
-use App\Events\ReservationUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreReservationRequest;
 use App\Http\Requests\UpdateReservationRequest;
@@ -59,7 +57,6 @@ class ReservationController extends Controller
                 ]);
             });
 
-            broadcast(new ReservationCreated($reservation))->toOthers();
             return response()->json(new ReservationResource($reservation), Response::HTTP_CREATED);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], Response::HTTP_CONFLICT);
@@ -102,8 +99,6 @@ class ReservationController extends Controller
         }
 
         $reservation->update(['status' => ReservationStatus::Completed]);
-
-        broadcast(new ReservationUpdated($reservation))->toOthers();
 
         return response()->json(['message' => 'Reservation marked as complete.']);
     }
