@@ -10,11 +10,11 @@ class BookedSpotObserver
     public $afterCommit = true;
     public function created(BookedSpot $bookedSpot): void
     {
-        BookedSpotUpdated::dispatch('created', $bookedSpot);
+        BookedSpotUpdated::dispatch('add', $bookedSpot);
     }
 
     public function deleted(BookedSpot $bookedSpot): void
     {
-        BookedSpotUpdated::dispatch('deleted', $bookedSpot);
+        BookedSpotUpdated::dispatch('remove', $bookedSpot);
     }
 }

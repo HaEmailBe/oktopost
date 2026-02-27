@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\BookedSpot;
-use Carbon\Carbon;
+use App\Jobs\MoveDeletedSpotsToHistory;
+use App\Services\BookedSpotService;
 use Illuminate\Console\Command;
 
 class BookedSpotSoftDelete extends Command
@@ -14,21 +14,16 @@ class BookedSpotSoftDelete extends Command
      * @var string
      */
     protected $signature = 'parking:booked-spot-soft-delete';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Clean past';
+    protected $description = 'Soft delete expired booked spots';
 
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(BookedSpotService $service)
     {
-        $today = Carbon::today();
-        $deleted = BookedSpot::where('date', '<', $today)->delete();
-        $this->info("Deleted {$deleted} pasted booked spot .");
+        $service->movePastToSoftDelete();
+        $service->dailyLoad();
+
+        MoveDeletedSpotsToHistory::dispatch()->onQueue('history');
     }
 }

@@ -37,7 +37,7 @@ class BookedSpotUpdated implements ShouldBroadcast
 
     public function broadcastAs(): string
     {
-        return 'updated';
+        return 'update';
     }
 
     public function broadcastWith(): array
@@ -45,19 +45,19 @@ class BookedSpotUpdated implements ShouldBroadcast
         $payload = [];
 
         switch ($this->action) {
-            case 'created':
+            case 'add':
                 $payload = [
                     'action' => $this->action,
                     'bookedspot' => [
                         'id' => $this->bookedSpot->id,
                         'spot_id' => $this->bookedSpot->spot_id,
-                        'date'   => $this->bookedSpot->date,
+                        'date'   => $this->bookedSpot->date->format('Y-m-d'),
                         'time_slot'    => $this->bookedSpot->time_slot,
                     ]
                 ];
                 break;
 
-            case 'deleted':
+            case 'remove':
                 $payload = [
                     'action' => $this->action,
                     'bookedspot' => [

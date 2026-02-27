@@ -21,7 +21,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['spot_id', 'date', 'time_slot']);
             $table->index(['deleted_at', 'spot_id', 'date']);
         });
     }

@@ -14,12 +14,14 @@ class BookedSpotLoaded implements ShouldBroadcast
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public Collection $booked_spots;
+    public string $eventName;
 
     /**
      * Create a new event instance.
      */
-    public function __construct(Collection $booked_spots)
+    public function __construct(string $eventName, Collection $booked_spots)
     {
+        $this->eventName = $eventName;
         $this->booked_spots = $booked_spots;
     }
 
@@ -35,7 +37,7 @@ class BookedSpotLoaded implements ShouldBroadcast
 
     public function broadcastAs(): string
     {
-        return 'load'; // then listen with ".load" in React
+        return $this->eventName;
     }
 
     public function broadcastWith(): array
