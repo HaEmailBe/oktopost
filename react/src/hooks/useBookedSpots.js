@@ -1,21 +1,37 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import {
+    setBookedSpots,
+    addBookedSpot,
+    removeBookedSpot,
+    clearBookedSpots,
+} from "../store/slices/bookedSpotsSlice";
+
 import AuthService from "../services/AuthService";
 import "../components/echo";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:80";
 
 export default function useBookedSpots({ onLoadingChange, onErrorChange }) {
-    const [bookedSpots, setBookedSpots] = useState({});
+    const dispatch = useDispatch();
+    const bookedSpots = useSelector((state) => state.bookedSpots);
+    const bookedSpotsRef = useRef(bookedSpots);
 
     // Stable refs to avoid stale closures
     const onLoadingRef = useRef(onLoadingChange);
     const onErrorRef = useRef(onErrorChange);
+
     useEffect(() => {
         onLoadingRef.current = onLoadingChange;
     }, [onLoadingChange]);
+
     useEffect(() => {
         onErrorRef.current = onErrorChange;
     }, [onErrorChange]);
+
+    useEffect(() => {
+        bookedSpotsRef.current = bookedSpots;
+    }, [bookedSpots]);
 
     useEffect(() => {
         const token = AuthService.getAuthToken();
@@ -65,29 +81,49 @@ export default function useBookedSpots({ onLoadingChange, onErrorChange }) {
                     },
                 ]),
             );
+            dispatch(clearBookedSpots());
+            dispatch(setBookedSpots(map));
+            onLoadingRef.current(false);
+        });
 
-            setBookedSpots(map);
+        channel.listen(".daily.load", (e) => {
+            // console.log("Event Received (daily.load):", e);
+            if (!e.booked_spots || !Array.isArray(e.booked_spots)) {
+                console.warn("Payload empty or invalid format", e);
+                onLoadingRef.current(false);
+                return;
+            }
+
+            const map = Object.fromEntries(
+                e.booked_spots.map((bs) => [
+                    bs.id,
+                    {
+                        id: bs.id,
+                        spot_id: bs.spot_id,
+                        date: new Date(bs.date).toLocaleDateString("en-CA"),
+                        timeSlot: bs.time_slot,
+                    },
+                ]),
+            );
+
+            dispatch(setBookedSpots(map));
             onLoadingRef.current(false);
         });
 
         channel.listen(".update", (e) => {
-            console.log("Event Received (update):", e);
+            // console.log("Event Received (update):", e);
+            const bs = e.bookedspot;
             if (e.action === "add") {
-                setBookedSpots((prev) => ({
-                    ...prev,
-                    [e.id]: {
-                        id: e.id,
-                        spot_id: e.spot_id,
-                        date: new Date(e.date).toLocaleDateString("en-CA"),
-                        timeSlot: e.time_slot,
-                    },
-                }));
+                dispatch(
+                    addBookedSpot({
+                        id: bs.id,
+                        spot_id: bs.spot_id,
+                        date: bs.date,
+                        timeSlot: bs.time_slot,
+                    }),
+                );
             } else if (e.action === "remove") {
-                setBookedSpots((prev) => {
-                    const next = { ...prev };
-                    delete next[e.id];
-                    return next;
-                });
+                dispatch(removeBookedSpot(e.bookedspot.id));
             }
         });
 
@@ -109,6 +145,8 @@ export default function useBookedSpots({ onLoadingChange, onErrorChange }) {
 
         return () => {
             channel.stopListening(".load");
+            channel.stopListening(".daily.load");
+            channel.stopListening(".update");
             window.Echo.connector.pusher.connection.unbind(
                 "connected",
                 triggerLoad,
@@ -123,7 +161,7 @@ export default function useBookedSpots({ onLoadingChange, onErrorChange }) {
 
     const getBookingsForSpot = useCallback(
         (spotId, date) => {
-            const results = Object.values(bookedSpots).filter((b) => {
+            const results = Object.values(bookedSpots ?? {}).filter((b) => {
                 // console.log("comparing", {
                 //     b_spot_id: b.spot_id,
                 //     spotId,
@@ -140,5 +178,5 @@ export default function useBookedSpots({ onLoadingChange, onErrorChange }) {
         [bookedSpots],
     );
 
-    return { bookedSpots, getBookingsForSpot };
+    return { getBookingsForSpot };
 }

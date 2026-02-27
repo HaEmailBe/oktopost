@@ -1,6 +1,7 @@
 import React from "react";
 import Bulb from "./Bulb";
 import AuthService from "../services/AuthService";
+import { message } from "antd";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:80";
 
@@ -13,6 +14,7 @@ const SLOT_TIMES = {
 };
 
 export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
+    const [messageApi, contextHolder] = message.useMessage();
     const isHandicap = spot.type === "handicap";
 
     const handleBook = (slot) => {
@@ -52,10 +54,17 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
             },
         })
             .then((res) => {
-                if (!res.ok) throw new Error(`Server error: ${res.status}`);
+                if (!res.ok) {
+                    return res.json().then((data) => {
+                        throw new Error(
+                            data.message || `Server error: ${res.status}`,
+                        );
+                    });
+                }
                 return res.json();
             })
-            .catch((err) => console.error("Reservation failed:", err));
+            .then(() => messageApi.success("Reservation completed!", 6))
+            .catch((err) => messageApi.error(`${err.message}`, 6));
     };
 
     return (
@@ -63,6 +72,7 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
             className={`park-spot-card ${spot.type}`}
             style={{ animationDelay: `${animDelay}s` }}
         >
+            {contextHolder}
             {isHandicap && <div className="park-handicap-icon">♿</div>}
 
             <div className={`park-spot-header ${spot.type}`}>
@@ -79,7 +89,6 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
 
             <div className="park-slots">
                 {SLOTS.map((slot) => {
-                    console.log(typeof bookedSpot);
                     const isBooked = Object.values(bookedSpot || {}).some(
                         (b) => b.timeSlot.toLowerCase() === slot.toLowerCase(),
                     );
@@ -102,7 +111,10 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
                                     color="red"
                                     tooltip="Booked"
                                     onClick={() => {
-                                        isBooked && handleComplete;
+                                        const booking =
+                                            Object.values(bookedSpot)[0];
+                                        isBooked && booking?.id;
+                                        handleComplete(booking.id);
                                     }}
                                 />
                             </div>

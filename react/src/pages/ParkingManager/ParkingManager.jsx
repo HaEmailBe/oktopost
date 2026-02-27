@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import FloorBtn from "../../components/FloorBtn";
 import SpotCard from "../../components/SpotCard";
 import "./ParkingManager.css";
-import AuthService from "../../services/AuthService";
 import "../../components/echo";
 import { loadSpots } from "../../store/slices/spotSlice";
 import useBookedSpots from "../../hooks/useBookedSpots";
@@ -21,12 +20,12 @@ function floorName(n) {
 
 export default function ParkingManager({ date }) {
     const dispatch = useDispatch();
-    const spots = useSelector((state) => state.spots.spots);
+    const spots = useSelector((state) => state.spots.spots ?? []);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [floorIdx, setFloorIdx] = useState(0);
 
-    const { bookedSpots, getBookingsForSpot } = useBookedSpots({
+    const { getBookingsForSpot } = useBookedSpots({
         onLoadingChange: setLoading,
         onErrorChange: setError,
     });
@@ -37,8 +36,6 @@ export default function ParkingManager({ date }) {
             dispatch(loadSpots());
         }
     }, []);
-
-    // ── WebSocket — request statuses + listen for response + updates ──────────────
 
     // ── Loading state ─────────────────────────────────────────────────────────
     if (loading) {
