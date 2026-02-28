@@ -1,0 +1,80 @@
+volumes:
+  db_data:
+    driver: local
+
+services:
+  db:
+    container_name: db_oktopost
+    image: mysql:8.0.33
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: dev
+      MYSQL_USER: db_user
+      MYSQL_PASSWORD: db_pw
+      MYSQL_SSL_MODE: DISABLED
+      TZ: Asia/Jerusalem
+    command: mysqld --default-time-zone=Asia/Jerusalem --sql_mode="NO_ENGINE_SUBSTITUTION,STRICT_TRANS_TABLES" --character-set-server=utf8 --collation-server=utf8_general_ci --init-connect='SET NAMES UTF8;' --innodb-flush-log-at-trx-commit=0 --group_concat_max_len=4294967295 --innodb_buffer_pool_size=2G --innodb_log_file_size=256M --tls-version=''
+    ports:
+      - "2201:22"
+      - "3306:3306"
+    volumes:
+      - c:\Users\User\Workspace\database_oct:/var/www/db/
+      - db_data:/var/lib/mysql
+    networks:
+      - app-network
+  # root password is set to 'dev' for development purposes. Change it in production!
+  phpmyadmin:
+    container_name: phpmyadmin_oktopost
+    image: phpmyadmin:latest
+    restart: always
+    ports:
+      - "8081:80" # Access phpMyAdmin in your browser at https://localhost:8080
+    environment:
+      PMA_HOST: db # This MUST match the name of your database service
+      MYSQL_ROOT_PASSWORD: dev
+      PMA_ARBITRARY: 1 # Allows connection to arbitrary servers if needed
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+  php:
+    container_name: php_oktopost
+    command: ["/usr/bin/supervisord"]
+    build:
+      context: ./.docker
+      dockerfile: docker-php.dockerfile
+    ports:
+      - "80:80"
+      - "2202:22"
+      - "5173:5173"
+      - "8080:8080"
+      - "9003:9003"
+    volumes:
+      - c:\Users\User\Workspace\App\oktopost:/var/www/html/oktopost:consistent
+      - c:\Users\User\Workspace\.vscode-server:/root/.vscode-server
+      - c:\Users\User\Workspace\.ssh:/root/.ssh
+    networks:
+      - app-network
+    extra_hosts:
+      - "dev.oktopost.com.com:127.0.0.1"
+    environment:
+      - XDEBUG_MODE=debug
+      - XDEBUG_CONFIG=client_host=host.docker.internal
+      - VITE_HOST=0.0.0.0
+    depends_on:
+      - redis
+      - db
+
+  redis:
+    image: redis:8
+    container_name: "redis_oktopost"
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+
+#Docker Networks
+networks:
+  app-network:
+    driver: bridge

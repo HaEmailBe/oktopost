@@ -1,0 +1,13 @@
+[directory]
+truncation_length = 0
+truncate_to_repo = true
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+style = "bold yellow"
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style) )'
+
+[git_state]
+format = '[\($state( $progress_current of $progress_total)\)]($style) '

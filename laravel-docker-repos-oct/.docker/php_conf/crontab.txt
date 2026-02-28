@@ -1,0 +1,1 @@
+* * * * * -u www-data /var/www/html/oktopost/artisan schedule:run >> $APACHE_LOG_DIR/cron.log 2>&1
