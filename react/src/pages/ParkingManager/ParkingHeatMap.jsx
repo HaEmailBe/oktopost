@@ -36,7 +36,6 @@ export default function ParkingHeatMap() {
                 return res.json();
             })
             .then((data) => {
-                console.log(data);
                 const sortedData = [...data].sort((a, b) => {
                     if (a.date !== b.date) return a.date.localeCompare(b.date);
                     return Number(b.floor) - Number(a.floor);

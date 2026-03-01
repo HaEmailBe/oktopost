@@ -36,10 +36,22 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
             }),
         })
             .then((res) => {
+                if (res.status === 409) {
+                    return res.json().then((data) => {
+                        messageApi.warning(data.message, 6);
+                    });
+                }
+
                 if (!res.ok) throw new Error(`Server error: ${res.status}`);
                 return res.json();
             })
-            .catch((err) => console.error("Reservation failed:", err));
+            .then((data) => {
+                if (data) messageApi.success(data.message, 6);
+            })
+            .catch((err) => {
+                console.error("Reservation failed:", err);
+                messageApi.error(err.message, 6);
+            });
     };
 
     const handleComplete = (id) => {
@@ -113,12 +125,21 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
                                 <Bulb
                                     lit={isBooked}
                                     color="red"
-                                    tooltip="Booked"
+                                    tooltip={
+                                        isBooked ? "Complete" : "Not Available"
+                                    }
                                     onClick={() => {
-                                        const booking =
-                                            Object.values(bookedSpot)[0];
-                                        isBooked && booking?.id;
-                                        handleComplete(booking.id);
+                                        console.log("booked", bookedSpot);
+                                        const booking = Object.values(
+                                            bookedSpot,
+                                        ).find(
+                                            (b) =>
+                                                b.timeSlot.toLowerCase() ===
+                                                slot.toLowerCase(),
+                                        );
+                                        if (isBooked && booking?.id) {
+                                            handleComplete(booking.id);
+                                        }
                                     }}
                                 />
                             </div>

@@ -57,7 +57,10 @@ class ReservationController extends Controller
                 ]);
             });
 
-            return response()->json(new ReservationResource($reservation), Response::HTTP_CREATED);
+            return response()->json([
+                'message'     => "Reservation #{$reservation->id} created successfully",
+                new ReservationResource($reservation)
+            ], Response::HTTP_CREATED);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], Response::HTTP_CONFLICT);
         }
