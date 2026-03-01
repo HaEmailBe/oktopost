@@ -73,7 +73,6 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
             style={{ animationDelay: `${animDelay}s` }}
         >
             {contextHolder}
-            {isHandicap && <div className="park-handicap-icon">♿</div>}
 
             <div className={`park-spot-header ${spot.type}`}>
                 <div>
@@ -82,7 +81,12 @@ export default function SpotCard({ spot, bookedSpot, date, animDelay }) {
                     </div>
                     <div className="park-spot-number-sub">Spot #</div>
                 </div>
-                <div className="park-spot-badge">{spot.type}</div>
+                <div className="park-spot-badge">
+                    {isHandicap && (
+                        <span className="park-handicap-icon">♿</span>
+                    )}
+                    {spot.type}
+                </div>
             </div>
 
             <div className="park-divider" />

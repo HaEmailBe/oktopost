@@ -8,6 +8,8 @@ import ParkingManager from "./ParkingManager/ParkingManager";
 import { store } from "../store/store";
 import { loadSpots } from "../store/slices/spotSlice";
 import { clearSpots } from "../store/slices/spotSlice";
+import { StyleProvider } from "@ant-design/cssinjs";
+import { App } from "antd";
 
 export default class SlotsPage extends Component {
     constructor(element, router) {
@@ -101,7 +103,15 @@ export default class SlotsPage extends Component {
             React.createElement(
                 Provider,
                 { store },
-                React.createElement(ParkingManager, { date }),
+                React.createElement(
+                    StyleProvider,
+                    { hashPriority: "high", container: document.head }, // inject styles into <head>
+                    React.createElement(
+                        App,
+                        null,
+                        React.createElement(ParkingManager, { date }),
+                    ),
+                ),
             ),
         );
     }

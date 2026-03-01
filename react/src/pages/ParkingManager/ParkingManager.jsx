@@ -6,6 +6,7 @@ import "./ParkingManager.css";
 import "../../components/echo";
 import { loadSpots } from "../../store/slices/spotSlice";
 import useBookedSpots from "../../hooks/useBookedSpots";
+import ParkingHeatMap from "./ParkingHeatMap";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:80";
 
@@ -124,6 +125,8 @@ export default function ParkingManager({ date }) {
                     ))
                 )}
             </div>
+
+            <ParkingHeatMap />
         </div>
     );
 }
