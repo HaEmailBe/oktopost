@@ -30,7 +30,6 @@ class BookedSpot extends Model
         return $this->belongsTo(ParkingSpot::class, 'spot_id');
     }
 
-
     public function reservation()
     {
         return $this->belongsTo(Reservation::class, 'reservation_id');

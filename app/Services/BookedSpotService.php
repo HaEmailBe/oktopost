@@ -23,7 +23,7 @@ class BookedSpotService
     {
         $today = Carbon::today();
         $deleted = BookedSpot::where('date', '<', $today)->delete();
-        Log::info("Deleted {$deleted} pasted booked spot .");
+        Log::info("Deleted {$deleted} pasted booked spot.");
     }
 
     public function dailyLoad(): void
@@ -48,7 +48,13 @@ class BookedSpotService
 
                 foreach ($deletedSpots as $spot) {
                     // Insert into history
-                    BookedSpotHistory::create($spot->toArray());
+                    BookedSpotHistory::create([
+                        'id'             => $spot->id,
+                        'spot_id'        => $spot->spot_id,
+                        'reservation_id' => $spot->reservation_id,
+                        'date'           => $spot->date,
+                        'time_slot'      => $spot->time_slot,
+                    ]);
 
                     // Permanently delete from booked_spots
                     $spot->forceDelete();

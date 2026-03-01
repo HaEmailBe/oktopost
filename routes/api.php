@@ -19,4 +19,5 @@ Route::middleware('auth:api')->group(function () {
     Route::post('reservations', [ReservationController::class, 'store']);
 
     Route::get('booked-spots/load', [BookedSpotController::class, 'load']);
+    Route::get('booked-spots/analytics', [BookedSpotController::class, 'analytics']);
 });
