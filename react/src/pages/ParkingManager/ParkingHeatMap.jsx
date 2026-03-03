@@ -59,6 +59,9 @@ export default function ParkingHeatMap() {
         mark: "cell",
         scale: {
             y: { domain: floorOrder }, // ← array of strings, not full data
+            color: {
+                range: ["#26d9d6", "#2632d9"],
+            },
         },
         style: { inset: 0.5 },
         legend: {},

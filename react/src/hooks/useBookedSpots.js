@@ -81,6 +81,7 @@ export default function useBookedSpots({ onLoadingChange, onErrorChange }) {
                     },
                 ]),
             );
+            channel.stopListening(".load", e);
             dispatch(clearBookedSpots());
             dispatch(setBookedSpots(map));
             onLoadingRef.current(false);

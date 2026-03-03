@@ -53,8 +53,8 @@
 }
 
 .park-legend-dot.handicap {
-    background: #6366f1;
-    border: 1px solid #4f46e5;
+    background: #ef4444;
+    border: 1px solid #d43434;
 }
 
 /* ── Floor navigator ─────────────────────────────────────────────────────────── */
@@ -181,7 +181,7 @@
 }
 
 .park-spot-card.handicap {
-    border-top: 3px solid #6366f1;
+    border-top: 3px solid #ef4444;
     position: relative;
 }
 
