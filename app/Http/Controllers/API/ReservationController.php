@@ -97,7 +97,7 @@ class ReservationController extends Controller
 
         if (!$reservation) {
             return response()->json([
-                'message' => "[{$now}] Reservation not found or already completed."
+                'message' => "[{$now}] Reservation not exist or you are not authorized to complete this reservation."
             ], Response::HTTP_NOT_FOUND);
         }
 
