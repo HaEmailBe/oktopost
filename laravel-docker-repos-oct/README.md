@@ -1,20 +1,20 @@
 ## phpMyAdmin
 
-Should be available at localhost:8081
+Should be available at dev.docker.com/phpmyadmin
 
-- port 8081
-- server: db
+- db
 - user: root
 - password: dev
 
-## PORTS MAPPING
+## SSH PORTS MAPPING
 
-- php - 80 web
-- php - 2202 ssh
-- db - 3306
-- react - 5173
-- reverb - 8080
-- phpmyadmin - 8081
-- php - 9003 xdebug
+- web - 2202
+
+## SUPERVISORD PORTS MAPPING
+
+- db - 9001
+- php - 9003
 
 ## TECHNICAL KNOWLEDGE
+
+## TODOs
